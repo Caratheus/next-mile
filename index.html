@@ -12,12 +12,14 @@
 </head>
 <body>
 <main>
-<div class="hero"><div><h1>Next Mile</h1><div class="sub">5K plan · race day Thu 4 Feb 2027</div></div><div class="count"><b id="cd">–</b>days to go</div></div>
+<div class="hero"><div><h1>Next Mile</h1><div class="sub" id="sub"></div></div><div class="count"><b id="cd">–</b>days to go</div></div>
 <div class="bar"><i id="pg" style="width:0"></i></div>
-<div class="tabs"><button data-t="today" class="on">Today</button><button data-t="plan">Plan</button><button data-t="paces">Paces</button></div>
+<div class="tabs"><button data-t="today" class="on">Today</button><button data-t="plan">Plan</button><button data-t="paces">Paces</button><button data-t="new">New plan</button></div>
 <div id="view"></div>
 </main>
 <script src="data.js"></script>
+<script src="generator.js"></script>
 <script src="app.js"></script>
+<script src="newplan.js"></script>
 </body>
 </html>

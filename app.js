@@ -1,14 +1,16 @@
 // Next Mile: the logic. Builds the screens, saves your logs and handles taps.
 // Needs data.js to load first (it provides weeks, phases, labels, WHY and the dates).
 const days=[];
-function build(){days.length=0;weeks.forEach((w,i)=>w.forEach((d,j)=>days.push({date:new Date(2026,11,7+i*7+j),wi:i,t:d[0],km:d[1],k:d[2]})))}
+function build(){days.length=0;weeks.forEach((w,i)=>w.forEach((d,j)=>days.push({date:new Date(start.getFullYear(),start.getMonth(),start.getDate()+i*7+j),wi:i,t:d[0],km:d[1],k:d[2]})))}
 build();
 const today=new Date();today.setHours(0,0,0,0);
 const iso=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const fd=(d,o)=>d.toLocaleDateString('en-GB',o||{weekday:'short',day:'numeric',month:'short'});
-let S={log:{},time:1276,moves:[]};
+let S={log:{},time:1276,moves:[],plan:null};
 try{const s=JSON.parse(localStorage.getItem('plan5k')||'null');if(s)S=Object.assign(S,s)}catch(e){}
 const save=()=>{try{localStorage.setItem('plan5k',JSON.stringify(S))}catch(e){}};
+function loadPlan(p){weeks=p.weeks;phases=p.phases;start=new Date(...p.start);race=new Date(...p.race);meta=p.meta;build()}
+if(S.plan)loadPlan(S.plan);
 const swapD=(a,b)=>{['t','km','k'].forEach(f=>{const x=a[f];a[f]=b[f];b[f]=x})};
 const getD=s=>days.find(d=>iso(d.date)==s);
 const applyMoves=()=>S.moves.forEach(m=>{const a=getD(m[0]),b=getD(m[1]);if(a&&b)swapD(a,b)});
@@ -23,7 +25,7 @@ function info(d){
  const k=d.k,t=txt(d.t),y=(WHY.find(w=>w[0].test(d.t))||[])[1];
  if(k=='workout')return{title:d.t.includes(':')?d.t.split(':')[0]:'Intervals',warm:'10 min easy jog, then 3-4 short strides (about 20s, relaxed and quick).',main:t,cool:'10 min very easy jog, then a short walk and stretch.',why:y||'A harder session to build fitness for race day.'};
  if(k=='long')return{title:'Long run',warm:'Start very slowly for the first 10 minutes.',main:t,cool:'Finish with a few minutes of walking.',why:'Builds endurance and aerobic strength. Keep it conversational, so you could talk in full sentences.'};
- if(k=='race')return{title:'Race day',warm:'15 min easy jog, a few strides and some leg swings.',main:'5K race. Start controlled, settle into an even pace and save your effort for the last kilometre.',cool:'10 min easy jog or walk.',why:'Everything so far has been preparing for this. Trust your training.'};
+ if(k=='race')return{title:'Race day',warm:'15 min easy jog, a few strides and some leg swings.',main:meta.dist+'K race. Start controlled, settle into an even pace and save your effort for the last kilometre.',cool:'10 min easy jog or walk.',why:'Everything so far has been preparing for this. Trust your training.'};
  if(k=='break')return{title:'Christmas break',main:t,why:'Stay consistent and enjoy it. Keep easy runs easy.'};
  if(k=='rest')return{title:'Rest day',main:'Rest. A gentle walk is fine.',why:'Adaptation happens during rest, not just during runs.'};
  return{title:'Easy run',main:t,why:'Easy, conversational effort lets you recover and stay consistent. Add 4-6 strides after two easy runs a week.'}}
@@ -46,7 +48,7 @@ function move_(d){
  return h+`<button class="btn" data-reset="${d.wi}">Reset week to original</button></div>`}
 function today_(){
  const i=days.findIndex(d=>iso(d.date)==iso(today));
- if(today<start){const n=Math.round((start-today)/DAY);return `<div class="card"><div class="big">Plan starts Mon 7 Dec</div><div class="mute">${n} day${n==1?'':'s'} to go. First up: ${txt(days[0].t)}.</div></div>`}
+ if(today<start){const n=Math.round((start-today)/DAY);return `<div class="card"><div class="big">Plan starts ${fd(start)}</div><div class="mute">${n} day${n==1?'':'s'} to go. First up: ${txt(days[0].t)}.</div></div>`}
  if(i<0)return `<div class="card"><div class="big">Race day has passed</div><div class="mute">Open the Plan tab to review your log.</div></div>`;
  const d=days[i],nx=days[i+1];
  let h=`<div class="card"><span class="chip k-${d.k}">${labels[d.k]}</span><div class="big">${txt(d.t)}</div><div class="mute">${fd(d.date,{weekday:'long',day:'numeric',month:'long'})}${d.km?' · planned '+d.km+' km':''}${d.k=='workout'?' · includes 10 min warm-up and cool-down':''}</div>`;
@@ -67,20 +69,25 @@ function paces_(){
  <div class="note">Starts from the Garmin estimate of 21:16. If sessions feel clearly too easy or hard, adjust the time by a few seconds.</div></div>`}
 function render(){
  const v=document.getElementById('view');
- v.innerHTML=tab=='detail'?detail_():tab=='today'?today_():tab=='plan'?plan_():paces_();
+ v.innerHTML=tab=='detail'?detail_():tab=='today'?today_():tab=='plan'?plan_():tab=='new'?new_():paces_();
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==(tab=='detail'?prev:tab)));
  const n=Math.max(0,Math.ceil((race-today)/DAY));document.getElementById('cd').textContent=n;
+ document.getElementById('sub').textContent=meta.name+' · race day '+fd(race,{weekday:'short',day:'numeric',month:'short',year:'numeric'})+(meta.goal?' · goal '+fmtT(meta.goal):'');
  document.getElementById('pg').style.width=Math.min(100,Math.max(0,(today-start)/(race-start)*100))+'%';
 }
 document.querySelector('.tabs').addEventListener('click',e=>{const t=e.target.dataset.t;if(!t)return;tab=t;render();
  if(t=='plan'){const i=days.find(d=>iso(d.date)==iso(today));const el=document.getElementById('w'+(i?i.wi:0));if(el)el.scrollIntoView()}});
 document.getElementById('view').addEventListener('change',e=>{
  const el=e.target;
+ if(el.dataset.f){F[el.dataset.f]=el.value;return}
  if(el.dataset.d){if(el.value==='')delete S.log[el.dataset.d];else S.log[el.dataset.d]=el.value;save();render()}
  else if(el.id=='t'){const m=el.value.trim().match(/^(\d{1,2}):(\d{2})$/);if(m&&+m[2]<60&&+m[1]>=12&&+m[1]<=40){S.time=+m[1]*60+ +m[2];save()}render()}});
 document.getElementById('view').addEventListener('click',e=>{
  if(e.target.closest('input'))return;
  if(e.target.closest('[data-back]')){tab=prev;render();return}
+ if(e.target.closest('[data-build]')){buildPreview();return}
+ if(e.target.closest('[data-start]')){startPlan();return}
+ if(e.target.closest('[data-orig]')){S.plan=null;S.moves=[];save();location.reload();return}
  const sw=e.target.closest('[data-swap]');
  if(sw){const a=getD(openIso),b=getD(sw.dataset.swap);if(warnSwap(a,b)){pend=sw.dataset.swap;msg='';render()}else doSwap(a,b);return}
  if(e.target.closest('[data-go]')){doSwap(getD(openIso),getD(pend));return}

@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Next Mile</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f5fd6">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--text:#1b1f24;--mute:#68717d;--line:#e2e5ea;--accent:#1f5fd6;--easy:#8a94a3;--workout:#1f5fd6;--long:#2e9e5b;--break:#d19a1c;--race:#d9531e;--rest:#b8bec7;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171b;--card:#1d2127;--text:#e8ebef;--mute:#98a1ae;--line:#2d333b;--accent:#6b9cff;--workout:#6b9cff;--long:#52c585;--break:#e5b64a;--race:#ff7f4d;--easy:#8a94a3;--rest:#4a515b;color-scheme:dark}}
@@ -131,6 +135,7 @@ document.getElementById('view').addEventListener('click',e=>{
  const o=e.target.closest('[data-open]');
  if(o){if(tab!='detail')prev=tab;openIso=o.dataset.open;tab='detail';render();window.scrollTo(0,0)}});
 render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
 </script>
 </body>
 </html>

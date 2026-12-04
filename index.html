@@ -40,6 +40,9 @@ input[type=number],input[type=text]{width:84px;padding:7px 8px;border:1px solid 
 table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;border-top:1px solid var(--line);font-size:14px}th{border:0;color:var(--mute);font-size:12px}
 .note{font-size:12px;color:var(--mute);margin-top:8px}
 .row[data-open]{cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.chips .btn{margin-top:6px}
+.warn{margin-top:10px;padding:10px;border:1px solid var(--break);border-radius:8px;font-size:13px}
+.mh{font-size:15px;margin:0 0 2px}
 .blk{margin-top:12px}.blk h3{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:0 0 3px}
 .back{border:0;background:none;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;padding:0 0 10px}
 .btn{border:1px solid var(--line);background:var(--bg);color:var(--accent);border-radius:6px;padding:6px 10px;font:inherit;font-weight:700;cursor:pointer;margin-top:10px}
@@ -69,13 +72,19 @@ Wk('Short hills: 6 x 45s hard uphill, jog down',10.5,'6 x 400m @ [-15]/km, 60s j
 const phases=['Build','Build','Christmas break','Christmas break','Specific','Specific','Specific','Sharpen','Race week'];
 const labels={easy:'Easy',rest:'Rest',workout:'Workout',long:'Long run',break:'Break',race:'Race'};
 const DAY=864e5,start=new Date(2026,11,7),race=new Date(2027,1,4);
-const days=[];weeks.forEach((w,i)=>w.forEach((d,j)=>days.push({date:new Date(2026,11,7+i*7+j),wi:i,t:d[0],km:d[1],k:d[2]})));
+const days=[];
+function build(){days.length=0;weeks.forEach((w,i)=>w.forEach((d,j)=>days.push({date:new Date(2026,11,7+i*7+j),wi:i,t:d[0],km:d[1],k:d[2]})))}
+build();
 const today=new Date();today.setHours(0,0,0,0);
 const iso=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const fd=(d,o)=>d.toLocaleDateString('en-GB',o||{weekday:'short',day:'numeric',month:'short'});
-let S={log:{},time:1276};
+let S={log:{},time:1276,moves:[]};
 try{const s=JSON.parse(localStorage.getItem('plan5k')||'null');if(s)S=Object.assign(S,s)}catch(e){}
 const save=()=>{try{localStorage.setItem('plan5k',JSON.stringify(S))}catch(e){}};
+const swapD=(a,b)=>{['t','km','k'].forEach(f=>{const x=a[f];a[f]=b[f];b[f]=x})};
+const getD=s=>days.find(d=>iso(d.date)==s);
+const applyMoves=()=>S.moves.forEach(m=>{const a=getD(m[0]),b=getD(m[1]);if(a&&b)swapD(a,b)});
+applyMoves();
 const base=()=>S.time/5;
 const mmss=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const txt=t=>t.replace(/\[(-?\d+)\]/g,(m,o)=>mmss(base()+ +o));
@@ -94,7 +103,20 @@ function info(d){
 function detail_(){
  const d=days.find(x=>iso(x.date)==openIso);if(!d)return'';const f=info(d);
  const b=(h,v)=>v?`<div class="blk"><h3>${h}</h3><div>${v}</div></div>`:'';
- return `<button class="back" data-back="1">← Back</button><div class="card"><span class="chip k-${d.k}">${labels[d.k]}</span><div class="big">${f.title}</div><div class="mute">${fd(d.date,{weekday:'long',day:'numeric',month:'long'})}${d.km?' · planned '+d.km+' km':''}</div>${b('Warm-up',f.warm)}${b('Main set',f.main)}${b('Cool-down',f.cool)}${b('Why this session',f.why)}${d.km||d.k=='break'?`<div class="log"><label class="mute" for="a">Actual km</label>${logIn(d).replace('<input','<input id="a"')}</div>`:''}</div>`}
+ return `<button class="back" data-back="1">← Back</button><div class="card"><span class="chip k-${d.k}">${labels[d.k]}</span><div class="big">${f.title}</div><div class="mute">${fd(d.date,{weekday:'long',day:'numeric',month:'long'})}${d.km?' · planned '+d.km+' km':''}</div>${b('Warm-up',f.warm)}${b('Main set',f.main)}${b('Cool-down',f.cool)}${b('Why this session',f.why)}${d.km||d.k=='break'?`<div class="log"><label class="mute" for="a">Actual km</label>${logIn(d).replace('<input','<input id="a"')}</div>`:''}</div>`+move_(d)}
+let pend=null,msg='';
+const HARD={workout:1,long:1,race:1};
+const pairs=ks=>ks.reduce((n,k,i)=>n+(i&&HARD[k]&&HARD[ks[i-1]]?1:0),0);
+function warnSwap(a,b){const ws=days.filter(x=>x.wi==a.wi),ks=ws.map(x=>x.k),n=pairs(ks),i=ws.indexOf(a),j=ws.indexOf(b);[ks[i],ks[j]]=[ks[j],ks[i]];return pairs(ks)>n}
+function doSwap(a,b){swapD(a,b);S.moves.push([iso(a.date),iso(b.date)]);save();openIso=iso(b.date);pend=null;msg='Moved to '+fd(b.date)+'.';render();window.scrollTo(0,0)}
+function move_(d){
+ if(d.k=='race'||d.date<today)return'';
+ const ts=days.filter(x=>x.wi==d.wi&&x!==d&&x.k!='race'&&x.date>=today);if(!ts.length)return'';
+ let h=`<div class="card"><h2 class="mh">Move this session</h2><div class="mute">Pick a day to swap with.</div>`;
+ if(msg)h+=`<div class="note">${msg}</div>`;
+ h+='<div class="chips">'+ts.map(x=>`<button class="btn" data-swap="${iso(x.date)}">${fd(x.date,{weekday:'short',day:'numeric'})} · ${info(x).title}</button>`).join('')+'</div>';
+ if(pend)h+=`<div class="warn">That puts two hard sessions on back-to-back days, so recovery will be tighter.<br><button class="btn" data-go="1">Move anyway</button> <button class="btn" data-no="1">Cancel</button></div>`;
+ return h+`<button class="btn" data-reset="${d.wi}">Reset week to original</button></div>`}
 function today_(){
  const i=days.findIndex(d=>iso(d.date)==iso(today));
  if(today<start){const n=Math.round((start-today)/DAY);return `<div class="card"><div class="big">Plan starts Mon 7 Dec</div><div class="mute">${n} day${n==1?'':'s'} to go. First up: ${txt(days[0].t)}.</div></div>`}
@@ -132,8 +154,14 @@ document.getElementById('view').addEventListener('change',e=>{
 document.getElementById('view').addEventListener('click',e=>{
  if(e.target.closest('input'))return;
  if(e.target.closest('[data-back]')){tab=prev;render();return}
+ const sw=e.target.closest('[data-swap]');
+ if(sw){const a=getD(openIso),b=getD(sw.dataset.swap);if(warnSwap(a,b)){pend=sw.dataset.swap;msg='';render()}else doSwap(a,b);return}
+ if(e.target.closest('[data-go]')){doSwap(getD(openIso),getD(pend));return}
+ if(e.target.closest('[data-no]')){pend=null;render();return}
+ const rs=e.target.closest('[data-reset]');
+ if(rs){S.moves=S.moves.filter(m=>getD(m[0]).wi!=+rs.dataset.reset);build();applyMoves();save();pend=null;msg='Week reset.';render();return}
  const o=e.target.closest('[data-open]');
- if(o){if(tab!='detail')prev=tab;openIso=o.dataset.open;tab='detail';render();window.scrollTo(0,0)}});
+ if(o){msg='';pend=null;if(tab!='detail')prev=tab;openIso=o.dataset.open;tab='detail';render();window.scrollTo(0,0)}});
 render();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
 </script>

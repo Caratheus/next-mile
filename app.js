@@ -85,6 +85,7 @@ document.getElementById('view').addEventListener('change',e=>{
 document.getElementById('view').addEventListener('click',e=>{
  if(e.target.closest('input'))return;
  if(e.target.closest('[data-back]')){tab=prev;render();return}
+ const dy=e.target.closest('[data-day]');if(dy){toggleDay(+dy.dataset.day);return}
  if(e.target.closest('[data-build]')){buildPreview();return}
  if(e.target.closest('[data-start]')){startPlan();return}
  if(e.target.closest('[data-orig]')){S.plan=null;S.moves=[];save();location.reload();return}

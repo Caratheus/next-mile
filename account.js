@@ -2,7 +2,7 @@
 // Without signing in, the app still works and saves on this device only.
 // The URL and publishable key are meant to be public; the security rules in Supabase protect each person's data.
 const SB_URL='https://cnuemhjhhthlwtwuvieu.supabase.co',SB_KEY='sb_publishable_1WItqc9glnJ7Z6mCOwL9zg__w_aUZHy';
-let sb=null,usr=null,aMsg='',AE='',pushT=null;
+let sb=null,usr=null,aMsg='',AE='',pushT=null,authReady=false,authMode='up';
 try{if(window.supabase)sb=supabase.createClient(SB_URL,SB_KEY)}catch(e){}
 
 const pack=()=>({log:S.log,time:S.time,moves:S.moves,plan:S.plan,lastBackup:S.lastBackup||null});
@@ -42,14 +42,15 @@ async function doAuth(up){
  aMsg='Working...';render();
  try{const r=up?await sb.auth.signUp({email:e,password:p,options:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword({email:e,password:p});
   if(r.error){aMsg=r.error.message;render();return}
-  if(up&&!r.data.session){aMsg='Check your email and tap the link to confirm, then come back here and sign in.';render();return}
+  if(up&&!r.data.session){aMsg='Check your email and tap the link to confirm, then come back here and sign in.';authMode='in';render();return}
   aMsg='';usr=r.data.user;await pull();render()}
  catch(x){aMsg='Something went wrong. Check your connection and try again.';render()}}
 async function signOut(){
  if(!confirm('Sign out? Your data stays in your account but is removed from this device.'))return;
  await push();await sb.auth.signOut();try{localStorage.removeItem('plan5k')}catch(e){}location.reload()}
 
-if(sb)sb.auth.getSession().then(r=>{usr=r.data.session?r.data.session.user:null;if(usr)pull();render()}).catch(()=>{});
+if(sb)sb.auth.getSession().then(r=>{usr=r.data.session?r.data.session.user:null;authReady=true;if(usr)pull();render()}).catch(()=>{authReady=true;render()});
+else render();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&usr)pull()});
 
 function privacy_(){return `<div class="card"><details><summary><b>Privacy and important notes</b></summary>
@@ -58,3 +59,21 @@ function privacy_(){return `<div class="card"><details><summary><b>Privacy and i
  <div class="blk"><h3>Deleting your data</h3><div>Ask the person who invited you and your account and data will be removed. An in-app delete button is coming. Signing out removes the data from this phone only.</div></div>
  <div class="blk"><h3>Not coaching or medical advice</h3><div>Plans are general guidance made by a program. Build up gradually, stop if something hurts, and see a doctor or physiotherapist about injuries or health concerns before starting a new training plan.</div></div>
  </details></div>`}
+
+// Which screen to show: loading, sign up / sign in, "start your plan", or the app itself.
+function gateMode(){
+ if(sb&&!authReady)return 'load';
+ if(sb&&!usr)return 'auth';
+ if(!sb&&!S.cloudUser)return 'auth';   // offline and never signed in on this device
+ return S.plan?'app':'start'}
+function auth_(){
+ const up=authMode=='up';
+ return `<div class="authp"><div class="logo">&raquo;</div><h1>Next Mile</h1><div class="mute">Training plans that fit your week.</div>
+ <div class="card">${!sb?'<div class="warn">You need an internet connection to sign up or sign in. Connect and reload.</div>':''}
+ <div class="big">${up?'Create your account':'Welcome back'}</div>
+ ${fld('Email',`<input type="email" data-a="e" value="${AE}" autocomplete="email">`)}
+ ${fld('Password (6+ characters)',`<input type="password" data-a="p" autocomplete="${up?'new-password':'current-password'}">`)}
+ ${aMsg?`<div class="${aMsg.startsWith('Check')?'note':'warn'}">${aMsg}</div>`:''}
+ <button class="btn wide" data-${up?'signup':'signin'}="1">${up?'Create account':'Sign in'}</button>
+ <div class="note">${up?'Already have an account?':'New here?'} <button class="lnk" data-authmode="${up?'in':'up'}">${up?'Sign in':'Create an account'}</button></div>
+ <div class="note">You only need to sign in once on this device. By continuing you agree to the privacy notice below.</div></div>${privacy_()}</div>`}

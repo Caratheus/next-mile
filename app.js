@@ -68,8 +68,11 @@ function paces_(){
  <div class="card"><table><tr><th>Type</th><th>Pace per km</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]==r[2]?mmss(base()+r[1]):mmss(base()+r[1])+' – '+mmss(base()+r[2])}</td></tr>`).join('')}</table>
  <div class="note">Starts from the Garmin estimate of 21:16. If sessions feel clearly too easy or hard, adjust the time by a few seconds.</div></div>`}
 function render(){
- const v=document.getElementById('view');
+ const v=document.getElementById('view'),gm=typeof gateMode=='function'?gateMode():'load';
+ document.body.classList.toggle('gate',gm!='app'||tab=='new');
+ if(gm!='app'){v.innerHTML=gm=='load'?'<div class="mute" style="text-align:center;margin-top:30vh">Loading...</div>':gm=='auth'?auth_():new_();return}
  v.innerHTML=tab=='detail'?detail_():tab=='today'?today_():tab=='plan'?plan_():tab=='new'?new_():account_()+paces_()+privacy_()+backup_();
+ if(tab=='today')v.innerHTML+='<div class="startnew"><button data-newplan="1">Start a New Plan</button></div>';
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==(tab=='detail'?prev:tab)));
  const n=Math.max(0,Math.ceil((race-today)/DAY));document.getElementById('cd').textContent=n;
  document.getElementById('sub').textContent=meta.name+' · race day '+fd(race,{weekday:'short',day:'numeric',month:'short',year:'numeric'})+(meta.goal?' · goal '+fmtT(meta.goal):'');
@@ -90,6 +93,9 @@ document.getElementById('view').addEventListener('click',e=>{
  if(e.target.closest('[data-signup]')){doAuth(true);return}
  if(e.target.closest('[data-out]')){signOut();return}
  if(e.target.closest('[data-export]')){exportBackup();return}
+ if(e.target.closest('[data-cancel]')){tab='today';render();return}
+ if(e.target.closest('[data-newplan]')){tab='new';render();window.scrollTo(0,0);return}
+ const am=e.target.closest('[data-authmode]');if(am){authMode=am.dataset.authmode;aMsg='';render();return}
  const dy=e.target.closest('[data-cell]');if(dy){cycleCell(+dy.dataset.cell);return}
  if(e.target.closest('[data-build]')){buildPreview();return}
  if(e.target.closest('[data-start]')){startPlan();return}

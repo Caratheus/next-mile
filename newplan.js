@@ -6,7 +6,7 @@ const opt=(a,c)=>a.map(x=>`<option value="${x[0]}"${x[0]==c?' selected':''}>${x[
 const fld=(l,h)=>`<div class="fld"><label class="mute">${l}</label>${h}</div>`;
 function new_(){
  const D=[['5','5K'],['10','10K']];
- let h=`<div class="card"><div class="big">Build a new plan</div><div class="mute">Starts next Monday. Your logged runs are kept.</div>`
+ let h=`<div class="card">${S.plan?'<button class="back" data-cancel="1">← Back</button>':''}<div class="big">${S.plan?'Start a new plan':'Start your plan'}</div><div class="mute">${S.plan?'Starts next Monday. Your logged runs are kept.':'Tell us about your race and your week and we will build your plan.'}</div>`
  +fld('Goal distance',`<select data-f="dist">${opt(D,F.dist)}</select>`)
  +fld('Race date',`<input type="date" data-f="date" value="${F.date}">`)
  +fld('Recent race distance',`<select data-f="rdist">${opt(D,F.rdist)}</select>`)
@@ -24,7 +24,7 @@ function new_(){
   ${P.warnings.map(w=>`<div class="warn">${w}</div>`).join('')}
   <div class="blk"><h3>Week 1</h3>${P.weeks[0].map((s,i)=>`<div class="mute"><b>${dn[i]}</b> ${pv(s[0])}</div>`).join('')}</div>
   <div class="note">Starting replaces your current plan.</div><button class="btn" data-start="1">Start this plan</button></div>`}
- if(S.plan)h+=`<button class="btn" data-orig="1">Go back to the original plan</button>`;
+ if(!S.plan)h+=`<button class="btn" data-out="1">Sign out</button>`;
  return h}
 function buildPreview(){
  ERR='';P=null;const rt=parseT(F.rtime),d=new Date(F.date+'T00:00:00');

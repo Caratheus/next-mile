@@ -39,3 +39,8 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
 .fld{margin-top:12px}.fld select,.fld input{width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font:inherit}
 .dchips{display:flex;gap:5px;margin-top:4px}.dchips button{flex:1;padding:8px 0;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--text);font:inherit;font-weight:700;cursor:pointer}.dchips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .dchips button small{display:block;font-size:10px;font-weight:400;margin-top:2px}.dchips button.g1{background:var(--easy);border-color:var(--easy);color:#fff}.dchips button.g2{background:var(--workout);border-color:var(--workout);color:#fff}.dchips button.g3{background:var(--long);border-color:var(--long);color:#fff}details summary{cursor:pointer}
+body.gate .hero,body.gate .bar,body.gate .tabs{display:none}
+.startnew{text-align:center;margin:20px 0 6px}.startnew button{background:none;border:0;color:#e0382b;font:inherit;font-weight:700;font-size:15px;text-decoration:underline;cursor:pointer;padding:10px}
+.authp{text-align:center;padding-top:8px}.authp .card,.authp details{text-align:left}
+.logo{width:64px;height:64px;border-radius:16px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;margin:18px auto 10px}
+.btn.wide{width:100%;margin-top:14px;padding:11px;font-size:15px}.lnk{border:0;background:none;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;padding:0}

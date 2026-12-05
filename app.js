@@ -8,7 +8,7 @@ const iso=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const fd=(d,o)=>d.toLocaleDateString('en-GB',o||{weekday:'short',day:'numeric',month:'short'});
 let S={log:{},time:1276,moves:[],plan:null};
 try{const s=JSON.parse(localStorage.getItem('plan5k')||'null');if(s)S=Object.assign(S,s)}catch(e){}
-const save=()=>{try{localStorage.setItem('plan5k',JSON.stringify(S))}catch(e){}};
+const save=()=>{S.updated=Date.now();try{localStorage.setItem('plan5k',JSON.stringify(S))}catch(e){}if(typeof queuePush=='function')queuePush()};
 function loadPlan(p){weeks=p.weeks;phases=p.phases;start=new Date(...p.start);race=new Date(...p.race);meta=p.meta;build()}
 if(S.plan)loadPlan(S.plan);
 const swapD=(a,b)=>{['t','km','k'].forEach(f=>{const x=a[f];a[f]=b[f];b[f]=x})};
@@ -69,7 +69,7 @@ function paces_(){
  <div class="note">Starts from the Garmin estimate of 21:16. If sessions feel clearly too easy or hard, adjust the time by a few seconds.</div></div>`}
 function render(){
  const v=document.getElementById('view');
- v.innerHTML=tab=='detail'?detail_():tab=='today'?today_():tab=='plan'?plan_():tab=='new'?new_():paces_()+backup_();
+ v.innerHTML=tab=='detail'?detail_():tab=='today'?today_():tab=='plan'?plan_():tab=='new'?new_():account_()+paces_()+backup_();
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==(tab=='detail'?prev:tab)));
  const n=Math.max(0,Math.ceil((race-today)/DAY));document.getElementById('cd').textContent=n;
  document.getElementById('sub').textContent=meta.name+' · race day '+fd(race,{weekday:'short',day:'numeric',month:'short',year:'numeric'})+(meta.goal?' · goal '+fmtT(meta.goal):'');
@@ -86,6 +86,9 @@ document.getElementById('view').addEventListener('change',e=>{
 document.getElementById('view').addEventListener('click',e=>{
  if(e.target.closest('input'))return;
  if(e.target.closest('[data-back]')){tab=prev;render();return}
+ if(e.target.closest('[data-signin]')){doAuth(false);return}
+ if(e.target.closest('[data-signup]')){doAuth(true);return}
+ if(e.target.closest('[data-out]')){signOut();return}
  if(e.target.closest('[data-export]')){exportBackup();return}
  const dy=e.target.closest('[data-day]');if(dy){toggleDay(+dy.dataset.day);return}
  if(e.target.closest('[data-build]')){buildPreview();return}

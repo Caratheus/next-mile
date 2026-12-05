@@ -1,7 +1,7 @@
 // Service worker: lets Next Mile open offline.
 // Network first (so updates arrive), falling back to the saved copy.
-const CACHE = 'next-mile-v5';
-const FILES = ['./', 'index.html', 'styles.css', 'data.js', 'generator.js', 'app.js', 'newplan.js', 'backup.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'next-mile-v6';
+const FILES = ['./', 'index.html', 'styles.css', 'data.js', 'generator.js', 'app.js', 'newplan.js', 'backup.js', 'account.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
@@ -17,6 +17,9 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const u = new URL(e.request.url);
+  // Only handle our own files and the sign-in library; never cache calls to the database.
+  if (u.origin !== location.origin && !u.hostname.endsWith('jsdelivr.net')) return;
   e.respondWith(
     fetch(e.request)
       .then(res => {

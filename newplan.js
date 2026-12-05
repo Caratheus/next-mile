@@ -1,5 +1,6 @@
 // Next Mile: the "New plan" screen. Uses generator.js to build a plan, then swaps it in.
-let F={dist:'5',rdist:'5',runs:[0,1,3,6],long:6,q:'2',date:'',rtime:'',wkm:'',goal:''},P=null,ERR='';
+let F={dist:'5',rdist:'5',grid:[1,2,0,2,0,0,3],date:'',rtime:'',wkm:'',goal:''},P=null,ERR='';
+const GL=['Rest','Easy','Workout','Long'];
 const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const opt=(a,c)=>a.map(x=>`<option value="${x[0]}"${x[0]==c?' selected':''}>${x[1]}</option>`).join('');
 const fld=(l,h)=>`<div class="fld"><label class="mute">${l}</label>${h}</div>`;
@@ -10,9 +11,7 @@ function new_(){
  +fld('Race date',`<input type="date" data-f="date" value="${F.date}">`)
  +fld('Recent race distance',`<select data-f="rdist">${opt(D,F.rdist)}</select>`)
  +fld('Recent race time (mm:ss or h:mm:ss)',`<input type="text" data-f="rtime" value="${F.rtime}" placeholder="21:16">`)
- +fld('Running days (tap to choose)',`<div class="dchips">${DN.map((n,i)=>`<button data-day="${i}" class="${F.runs.includes(i)?'on':''}">${n}</button>`).join('')}</div>`)
- +fld('Long run day',`<select data-f="long">${opt(F.runs.map(i=>[String(i),DN[i]]),F.long)}</select>`)
- +fld('Workouts per week',`<select data-f="q">${opt([['1','1'],['2','2']],F.q)}</select>`)
+ +fld('Your week (tap a day to change it)',`<div class="dchips">${DN.map((n,i)=>`<button data-cell="${i}" class="g${F.grid[i]}">${n}<small>${GL[F.grid[i]]}</small></button>`).join('')}</div><div class="note">Rest, Easy, Workout or Long run. Only one long run.</div>`)
  +fld('Typical weekly km (optional)',`<input type="number" step="1" min="0" inputmode="decimal" data-f="wkm" value="${F.wkm}" placeholder="e.g. 40">`)
  +`<button class="btn" data-build="1">Build plan</button>`;
  if(ERR)h+=`<div class="warn">${ERR}</div>`;
@@ -29,12 +28,12 @@ function new_(){
  return h}
 function buildPreview(){
  ERR='';P=null;const rt=parseT(F.rtime),d=new Date(F.date+'T00:00:00');
- if(!F.runs.length)ERR='Pick at least one running day.';
+ if(!F.grid.some(x=>x>0))ERR='Pick at least one running day in your week.';
  else if(!rt)ERR='Enter your recent race time as mm:ss (or h:mm:ss).';
  else if(!F.date||isNaN(d))ERR='Pick a race date.';
  else{const eq5=equiv(rt,+F.rdist,5);
   if(eq5<720||eq5>3000)ERR='That time looks unusual. Check it and the race distance.';
-  else{const res=generatePlan({dist:+F.dist,race:d,eq5k:eq5,runDays:F.runs,longDay:+F.long,q:+F.q,wkm:parseFloat(F.wkm)||0,today:new Date(),goal:0});
+  else{const res=generatePlan({dist:+F.dist,race:d,eq5k:eq5,grid:F.grid,wkm:parseFloat(F.wkm)||0,today:new Date(),goal:0});
    if(res.error)ERR=res.error;
    else{P=res;P.eq5k=eq5;P.eqGoal=equiv(rt,+F.rdist,+F.dist);P.meta.goal=goalFrom(P.eqGoal,res.weeks.length);F.goal=fmtT(P.meta.goal)}}}
  render()}
@@ -42,4 +41,4 @@ function startPlan(){
  if(!P)return;const g=parseT(F.goal);if(g)P.meta.goal=g;
  S.plan={weeks:P.weeks,phases:P.phases,start:P.start,race:P.race,meta:P.meta};S.time=Math.round(P.eq5k);S.moves=[];save();
  loadPlan(S.plan);P=null;tab='today';render()}
-function toggleDay(d){const i=F.runs.indexOf(d);if(i<0)F.runs.push(d);else F.runs.splice(i,1);F.runs.sort((a,b)=>a-b);if(!F.runs.includes(+F.long))F.long=F.runs.includes(6)?6:F.runs[F.runs.length-1];render()}
+function cycleCell(i){const g=F.grid;g[i]=(g[i]+1)%4;if(g[i]==3)g.forEach((x,j)=>{if(j!=i&&x==3)g[j]=1});render()}

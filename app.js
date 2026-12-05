@@ -69,7 +69,7 @@ function paces_(){
  <div class="note">Starts from the Garmin estimate of 21:16. If sessions feel clearly too easy or hard, adjust the time by a few seconds.</div></div>`}
 function render(){
  const v=document.getElementById('view');
- v.innerHTML=tab=='detail'?detail_():tab=='today'?today_():tab=='plan'?plan_():tab=='new'?new_():account_()+paces_()+backup_();
+ v.innerHTML=tab=='detail'?detail_():tab=='today'?today_():tab=='plan'?plan_():tab=='new'?new_():account_()+paces_()+privacy_()+backup_();
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==(tab=='detail'?prev:tab)));
  const n=Math.max(0,Math.ceil((race-today)/DAY));document.getElementById('cd').textContent=n;
  document.getElementById('sub').textContent=meta.name+' · race day '+fd(race,{weekday:'short',day:'numeric',month:'short',year:'numeric'})+(meta.goal?' · goal '+fmtT(meta.goal):'');
@@ -90,7 +90,7 @@ document.getElementById('view').addEventListener('click',e=>{
  if(e.target.closest('[data-signup]')){doAuth(true);return}
  if(e.target.closest('[data-out]')){signOut();return}
  if(e.target.closest('[data-export]')){exportBackup();return}
- const dy=e.target.closest('[data-day]');if(dy){toggleDay(+dy.dataset.day);return}
+ const dy=e.target.closest('[data-cell]');if(dy){cycleCell(+dy.dataset.cell);return}
  if(e.target.closest('[data-build]')){buildPreview();return}
  if(e.target.closest('[data-start]')){startPlan();return}
  if(e.target.closest('[data-orig]')){S.plan=null;S.moves=[];save();location.reload();return}

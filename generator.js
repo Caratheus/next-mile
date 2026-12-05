@@ -62,8 +62,8 @@ function spread(cands,anchors){let best=null,bs=-1;
  cands.forEach(d=>{const s=Math.min(...anchors.map(a=>cdist(d,a)));if(s>bs||(s==bs&&QPREF.indexOf(d)<QPREF.indexOf(best))){bs=s;best=d}});return best}
 
 function generatePlan(o){
- const MS=864e5,dist=o.dist,runs=o.runDays.slice().sort((a,b)=>a-b),N=runs.length;
- const LD=runs.includes(o.longDay)?o.longDay:runs[N-1],Q=Math.min(o.q,N-1);
+ const MS=864e5,dist=o.dist,g=o.grid,runs=[0,1,2,3,4,5,6].filter(d=>g[d]>0),N=runs.length;
+ const LD=g.indexOf(3),qs=[0,1,2,3,4,5,6].filter(d=>g[d]==2);   // LD is -1 if there is no long run
  const t=new Date(o.today);t.setHours(0,0,0,0);
  const start=new Date(t);start.setDate(start.getDate()+(7-(t.getDay()+6)%7)%7);   // next Monday (today if Monday)
  const race=new Date(o.race);race.setHours(0,0,0,0);
@@ -77,14 +77,12 @@ function generatePlan(o){
  const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),r5=x=>Math.round(x*2)/2;
  const vol=i=>{const p=ph[i],peak=Math.min(1.35,1+0.06*(bu+sp-1));
   return p=='Race week'?base*0.55:p=='Sharpen'?base*peak*0.8:base*Math.min(1.35,1+0.06*i)*(i%4==3?0.85:1)};
- const qs=[];for(let k=0;k<Q;k++)qs.push(spread(runs.filter(d=>d!=LD&&!qs.includes(d)),[LD,...qs]));
- qs.sort((a,b)=>a-b);
  const easy=runs.filter(d=>d!=LD&&!qs.includes(d)),REST=['Rest',0,'rest'],weeks=[];
  let lastT=[],hist=[];
  for(let i=0;i<W;i++){
   const v=vol(i),p=ph[i],pk=p=='Build'?'b':p=='Specific'?'s':'h';
   const prog=p=='Build'?i/Math.max(1,bu-1):p=='Specific'?(i-bu)/Math.max(1,sp-1):0;
-  const qk=r5(cl(v*0.16,6,13)),lk=N==1?r5(cl(v,4,dist==10?24:18)):r5(cl(v*0.3,6,dist==10?24:18));
+  const qk=r5(cl(v*0.16,6,13)),lk=LD<0?0:N==1?r5(cl(v,4,dist==10?24:18)):r5(cl(v*0.3,6,dist==10?24:18));
   const ek=easy.length?r5(cl((v-qs.length*qk-lk)/easy.length,4,12)):0;
   const txt={},types=[];
   if(p!='Race week')qs.forEach((d,k)=>{const s=pick(pk,dist,prog,[...lastT,...types],hist.slice(-6),i*2+k);txt[d]=s.t;types.push(s.y);hist.push(s.t)});
@@ -105,7 +103,8 @@ function generatePlan(o){
  const tot=weeks.slice(0,-1).map(w=>w.reduce((a,s)=>a+s[1],0)),warnings=[];
  if(W<6)warnings.push('This is a short plan, so the build-up is quick. Keep easy runs easy.');
  if(N==7)warnings.push('Seven days a week leaves no full rest day. Consider making one easy run optional.');
- if(qs.some(d=>cdist(d,LD)==1))warnings.push('A workout falls right next to your long run. Spreading your run days apart would help recovery.');
+ if(LD>=0&&qs.some(d=>cdist(d,LD)==1))warnings.push('A workout falls right next to your long run. Moving it a day or two would help recovery.');
+ if(qs.some((d,i)=>qs.some((e,j)=>j>i&&cdist(d,e)==1)))warnings.push('Two workouts are on back-to-back days. Spacing them out helps recovery.');
  if(!(o.wkm>0))warnings.push('Weekly distance was estimated. Enter your typical weekly km for a better fit.');
  return{weeks,phases:ph,start:[start.getFullYear(),start.getMonth(),start.getDate()],race:[race.getFullYear(),race.getMonth(),race.getDate()],
   meta:{name:dist+'K plan',dist,goal:o.goal},avgKm:tot.reduce((a,b)=>a+b,0)/tot.length,warnings}}

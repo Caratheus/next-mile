@@ -34,6 +34,7 @@ function account_(){
  ${fld('Email',`<input type="email" data-a="e" value="${AE}" autocomplete="email">`)}
  ${fld('Password (6+ characters)',`<input type="password" data-a="p" autocomplete="current-password">`)}
  ${aMsg?`<div class="${aMsg.startsWith('Check')?'note':'warn'}">${aMsg}</div>`:''}
+ <div class="note">By creating an account you agree to the privacy notice on this page.</div>
  <button class="btn" data-signin="1">Sign in</button> <button class="btn" data-signup="1">Create account</button>`)}
 async function doAuth(up){
  const e=document.querySelector('[data-a=e]').value.trim(),p=document.querySelector('[data-a=p]').value;AE=e;
@@ -50,3 +51,10 @@ async function signOut(){
 
 if(sb)sb.auth.getSession().then(r=>{usr=r.data.session?r.data.session.user:null;if(usr)pull();render()}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&usr)pull()});
+
+function privacy_(){return `<div class="card"><details><summary><b>Privacy and important notes</b></summary>
+ <div class="blk"><h3>What is stored</h3><div>Your email address, your plan, your logged runs and your paces. Nothing else: no location, no contacts, no tracking and no adverts.</div></div>
+ <div class="blk"><h3>Where</h3><div>On your phone, and, once you sign in, in an online database run by our provider, Supabase. Access rules mean other users cannot see your data. The person running Next Mile has administrator access to the database, so can technically see what is stored. It is never shared or sold.</div></div>
+ <div class="blk"><h3>Deleting your data</h3><div>Ask the person who invited you and your account and data will be removed. An in-app delete button is coming. Signing out removes the data from this phone only.</div></div>
+ <div class="blk"><h3>Not coaching or medical advice</h3><div>Plans are general guidance made by a program. Build up gradually, stop if something hurts, and see a doctor or physiotherapist about injuries or health concerns before starting a new training plan.</div></div>
+ </details></div>`}

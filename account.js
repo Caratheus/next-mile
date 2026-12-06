@@ -16,7 +16,9 @@ async function pull(){
  if(!sb||!usr)return;
  try{const r=await sb.from('user_data').select('data,updated_at').eq('user_id',usr.id).maybeSingle();
   if(r.error){aMsg='Could not load online data: '+r.error.message;render();return}
-  if(!r.data){S.cloudUser=usr.id;await push();return}
+  let wiped=false;
+  if(S.cloudUser&&S.cloudUser!=usr.id){S={log:{},time:1276,moves:[],plan:null,updated:0};wiped=true;localStorage.setItem('plan5k',JSON.stringify(S))}
+  if(!r.data){S.cloudUser=usr.id;localStorage.setItem('plan5k',JSON.stringify(S));await push();if(wiped)location.reload();return}
   const c=r.data.data||{},ct=Date.parse(r.data.updated_at);
   if(S.cloudUser!=usr.id){
    S.log=Object.assign({},S.log,c.log||{});if(c.plan)S.plan=c.plan;if(c.moves)S.moves=c.moves;if(c.time)S.time=c.time;
@@ -29,7 +31,7 @@ async function pull(){
 function account_(){
  const h=t=>`<div class="card"><h2 class="mh">Account</h2>${t}</div>`;
  if(!sb)return h('<div class="mute">Online saving is not available right now (no connection to the sign-in service). The app still works on this device.</div>');
- if(usr)return h(`<div class="mute">Signed in as ${usr.email}. Your plan and runs save online.</div>${aMsg?`<div class="warn">${aMsg}</div>`:''}<button class="btn" data-out="1">Sign out</button><div class="note">Signing out removes your data from this device. It stays in your account.</div>`);
+ if(usr)return h(`<div class="mute">Signed in as ${usr.email}. Your plan and runs save online.</div>${aMsg?`<div class="warn">${aMsg}</div>`:''}<button class="btn" data-out="1">Sign out</button><div class="note">Signing out keeps your plan and runs. Sign back in to carry on.</div>`);
  return h(`<div class="mute">Sign in to save your plan and runs online and use them on other devices. Optional.</div>
  ${fld('Email',`<input type="email" data-a="e" value="${AE}" autocomplete="email">`)}
  ${fld('Password (6+ characters)',`<input type="password" data-a="p" autocomplete="current-password">`)}
@@ -46,8 +48,8 @@ async function doAuth(up){
   aMsg='';usr=r.data.user;await pull();render()}
  catch(x){aMsg='Something went wrong. Check your connection and try again.';render()}}
 async function signOut(){
- if(!confirm('Sign out? Your data stays in your account but is removed from this device.'))return;
- await push();await sb.auth.signOut();try{localStorage.removeItem('plan5k')}catch(e){}location.reload()}
+ if(!confirm('Sign out? Your plan and runs are kept. Sign back in to carry on.'))return;
+ await push();await sb.auth.signOut();location.reload()}
 
 if(sb)sb.auth.getSession().then(r=>{usr=r.data.session?r.data.session.user:null;authReady=true;if(usr)pull();render()}).catch(()=>{authReady=true;render()});
 else render();
@@ -56,7 +58,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&usr)pull(
 function privacy_(){return `<div class="card"><details><summary><b>Privacy and important notes</b></summary>
  <div class="blk"><h3>What is stored</h3><div>Your email address, your plan, your logged runs and your paces. Nothing else: no location, no contacts, no tracking and no adverts.</div></div>
  <div class="blk"><h3>Where</h3><div>On your phone, and, once you sign in, in an online database run by our provider, Supabase. Access rules mean other users cannot see your data. The person running Next Mile has administrator access to the database, so can technically see what is stored. It is never shared or sold.</div></div>
- <div class="blk"><h3>Deleting your data</h3><div>Ask the person who invited you and your account and data will be removed. An in-app delete button is coming. Signing out removes the data from this phone only.</div></div>
+ <div class="blk"><h3>Deleting your data</h3><div>Ask the person who invited you and your account and data will be removed. An in-app delete button is coming. Signing out does not delete anything: your plan and runs stay in your account and on this phone for when you sign back in.</div></div>
  <div class="blk"><h3>Not coaching or medical advice</h3><div>Plans are general guidance made by a program. Build up gradually, stop if something hurts, and see a doctor or physiotherapist about injuries or health concerns before starting a new training plan.</div></div>
  </details></div>`}
 

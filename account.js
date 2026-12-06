@@ -74,7 +74,7 @@ function gateMode(){
  return S.plan?'app':'start'}
 function auth_(){
  const up=authMode=='up';
- return `<div class="authp"><div class="logo">&raquo;</div><h1>Next Mile</h1><div class="mute">Training plans that fit your week.</div>
+ return `<div class="authp"><img class="logo" src="logo.svg" alt="Next Mile"><h1>Next Mile</h1><div class="mute">Training plans that fit your week.</div>
  <div class="card">${!sb?'<div class="warn">You need an internet connection to sign up or sign in. Connect and reload.</div>':''}
  <div class="big">${up?'Create your account':'Welcome back'}</div>
  ${fld('Email',`<input type="email" data-a="e" value="${AE}" autocomplete="email">`)}
@@ -92,7 +92,7 @@ async function forgot(){
   aMsg=r.error?r.error.message:'Check your email for a link to reset your password.'}
  catch(x){aMsg='Something went wrong. Check your connection and try again.'}
  render()}
-function reset_(){return `<div class="authp"><div class="logo">&raquo;</div><h1>Next Mile</h1><div class="card"><div class="big">Set a new password</div>
+function reset_(){return `<div class="authp"><img class="logo" src="logo.svg" alt="Next Mile"><h1>Next Mile</h1><div class="card"><div class="big">Set a new password</div>
  ${fld('New password (6+ characters)',`<input type="password" data-a="np" autocomplete="new-password">`)}
  ${aMsg?`<div class="warn">${aMsg}</div>`:''}<button class="btn wide" data-setpw="1">Save new password</button></div></div>`}
 async function setPw(){

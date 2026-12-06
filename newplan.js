@@ -38,7 +38,32 @@ function buildPreview(){
    else{P=res;P.eq5k=eq5;P.eqGoal=equiv(rt,+F.rdist,+F.dist);P.meta.goal=goalFrom(P.eqGoal,res.weeks.length);F.goal=fmtT(P.meta.goal)}}}
  render()}
 function startPlan(){
- if(!P)return;const g=parseT(F.goal);if(g)P.meta.goal=g;
+ if(!P)return;const g=parseT(F.goal);if(g)P.meta.goal=g;P.meta.current=Math.round(P.eqGoal);
  S.plan={weeks:P.weeks,phases:P.phases,start:P.start,race:P.race,meta:P.meta};S.time=Math.round(P.eq5k);S.moves=[];save();
- loadPlan(S.plan);P=null;tab='today';render()}
+ loadPlan(S.plan);P=null;tab='today';render();window.scrollTo(0,0)}
 function cycleCell(i){const g=F.grid;g[i]=(g[i]+1)%4;if(g[i]==3)g.forEach((x,j)=>{if(j!=i&&x==3)g[j]=1});render()}
+
+// ---- Next Run screen: the next session still to do, then what is coming up
+function nextRun_(){
+ const todo=days.filter(d=>d.km>0&&d.date>=today&&!(parseFloat(S.log[iso(d.date)])>0));
+ if(!todo.length)return '<div class="card"><div class="big">Plan complete</div><div class="mute">Nothing left to run. Start a new plan below.</div></div>';
+ const d=todo[0],f=info(d),n=Math.max(0,Math.ceil((race-today)/DAY)),dd=Math.round((d.date-today)/DAY),t=totals(d.wi);
+ const when=dd<=0?'Today':dd==1?'Tomorrow':fd(d.date,{weekday:'long',day:'numeric',month:'short'});
+ let h=`<div class="hero2"><div class="eyebrow">NEXT RUN · ${when.toUpperCase()}</div><div class="h2">${f.title}</div><div class="sess">${txt(d.t)}</div>
+ <div class="meta">${d.km} km planned${d.k=='workout'?' · warm-up and cool-down included':''}</div>
+ <div class="log"><label for="a">Actual km</label>${logIn(d).replace('<input','<input id="a"')}<button class="btn2" data-open="${iso(d.date)}">Details</button></div></div>`;
+ h+=`<div class="card"><div class="mute">Week ${d.wi+1} · ${phases[d.wi]}</div><div class="prog"><i style="width:${Math.min(100,t.plan?t.act/t.plan*100:0)}%"></i></div><div class="mute">${t.act.toFixed(1)} of ${t.plan} km this week</div></div>`;
+ const nx=todo.slice(1,4);
+ if(nx.length)h+=`<div class="card"><h2 class="mh">Coming up</h2>${nx.map(x=>`<div class="up" data-open="${iso(x.date)}"><div class="d"><b>${fd(x.date,{weekday:'short'})}</b>${fd(x.date,{day:'numeric',month:'short'})}</div><div><div class="ut">${info(x).title}</div><div class="mute">${txt(x.t)}</div></div><div class="mute">${x.km} km</div></div>`).join('')}</div>`;
+ return h+`<div class="mute" style="text-align:center">${n} days to race day</div>`}
+// ---- Goal screen: goal time, current PB and paces
+function goal_(){
+ const n=Math.max(0,Math.ceil((race-today)/DAY)),pct=Math.min(100,Math.max(0,(today-start)/(race-start)*100)),gain=meta.current&&meta.goal?meta.current-meta.goal:0;
+ const rows=[['Easy',65,95],['Tempo',10,15],['10K pace',11,11],['5K pace',0,0],['Fast reps (800s, 1000s)',-7,-5],['Short reps (400s)',-15,-15]];
+ return `<div class="hero2"><div class="eyebrow">GOAL · ${meta.dist}K</div><div class="h2 big2">${meta.goal?fmtT(meta.goal):'Set a goal'}</div>
+ <div class="meta">Race day ${fd(race,{weekday:'short',day:'numeric',month:'short',year:'numeric'})} · ${n} days to go</div><div class="prog"><i style="width:${pct}%"></i></div></div>
+ <div class="card"><div class="two">${fld('Current PB',`<input type="text" id="cur" value="${meta.current?fmtT(meta.current):''}" placeholder="mm:ss" inputmode="numeric">`)}${fld('Goal PB (end of plan)',`<input type="text" id="gl" value="${meta.goal?fmtT(meta.goal):''}" placeholder="mm:ss" inputmode="numeric">`)}</div>
+ ${gain>0?`<div class="note">${fmtT(gain)} faster than your current best.</div>`:''}</div>
+ <div class="card"><h2 class="mh">Your paces</h2><table>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]==r[2]?mmss(base()+r[1]):mmss(base()+r[1])+' – '+mmss(base()+r[2])} /km</td></tr>`).join('')}</table>
+ <div class="note">Worked out from your current PB. If sessions feel clearly too easy or hard, adjust it by a few seconds.</div></div>`}
+document.getElementById('gear').addEventListener('click',()=>{tab='settings';render();window.scrollTo(0,0)});

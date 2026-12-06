@@ -71,20 +71,19 @@ function render(){
  const v=document.getElementById('view'),gm=typeof gateMode=='function'?gateMode():'load';
  document.body.classList.toggle('gate',gm!='app'||tab=='new');
  if(gm!='app'){v.innerHTML=gm=='load'?'<div class="mute" style="text-align:center;margin-top:30vh">Loading...</div>':gm=='auth'?auth_():gm=='reset'?reset_():new_();return}
- v.innerHTML=tab=='detail'?detail_():tab=='today'?today_():tab=='plan'?plan_():tab=='new'?new_():account_()+paces_()+privacy_()+backup_();
+ v.innerHTML=tab=='detail'?detail_():tab=='today'?nextRun_():tab=='plan'?plan_():tab=='new'?new_():tab=='settings'?account_()+sound_()+privacy_()+backup_():goal_();
  if(tab=='today')v.innerHTML+='<div class="startnew"><button data-newplan="1">Start a New Plan</button></div>';
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==(tab=='detail'?prev:tab)));
- const n=Math.max(0,Math.ceil((race-today)/DAY));document.getElementById('cd').textContent=n;
- document.getElementById('sub').textContent=meta.name+' · race day '+fd(race,{weekday:'short',day:'numeric',month:'short',year:'numeric'})+(meta.goal?' · goal '+fmtT(meta.goal):'');
- document.getElementById('pg').style.width=Math.min(100,Math.max(0,(today-start)/(race-start)*100))+'%';
 }
-document.querySelector('.tabs').addEventListener('click',e=>{const t=e.target.dataset.t;if(!t)return;tab=t;render();
+document.querySelector('.tabs').addEventListener('click',e=>{const bt=e.target.closest('[data-t]');if(!bt)return;const t=bt.dataset.t;tab=t;render();
  if(t=='plan'){const i=days.find(d=>iso(d.date)==iso(today));const el=document.getElementById('w'+(i?i.wi:0));if(el)el.scrollIntoView()}});
 document.getElementById('view').addEventListener('change',e=>{
  const el=e.target;
  if(el.dataset.imp){importBackup(el.files[0]);return}
  if(el.dataset.f){F[el.dataset.f]=el.value;return}
- if(el.dataset.d){if(el.value==='')delete S.log[el.dataset.d];else S.log[el.dataset.d]=el.value;save();render()}
+ if(el.dataset.snd!==undefined){S.mute=!el.checked;save();return}
+ if(el.dataset.d){const was=parseFloat(S.log[el.dataset.d])>0;if(el.value==='')delete S.log[el.dataset.d];else S.log[el.dataset.d]=el.value;save();render();if(!was&&parseFloat(el.value)>0)celebrate(el.dataset.d)}
+ else if(el.id=='cur'||el.id=='gl'){const t=parseT(el.value);if(t){if(el.id=='cur'){meta.current=t;S.time=Math.round(equiv(t,meta.dist,5))}else meta.goal=t;save()}render()}
  else if(el.id=='t'){const m=el.value.trim().match(/^(\d{1,2}):(\d{2})$/);if(m&&+m[2]<60&&+m[1]>=12&&+m[1]<=40){S.time=+m[1]*60+ +m[2];save()}render()}});
 document.getElementById('view').addEventListener('click',e=>{
  if(e.target.closest('input'))return;

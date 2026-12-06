@@ -24,7 +24,7 @@ function new_(){
   ${P.warnings.map(w=>`<div class="warn">${w}</div>`).join('')}
   <div class="blk"><h3>Week 1</h3>${P.weeks[0].map((s,i)=>`<div class="mute"><b>${dn[i]}</b> ${pv(s[0])}</div>`).join('')}</div>
   <div class="note">Starting replaces your current plan.</div><button class="btn" data-start="1">Start this plan</button></div>`}
- if(!S.plan)h+=`<button class="btn" data-out="1">Sign out</button>`;
+ if(!S.plan)h+=`<button class="btn" data-out="1">Sign out</button> <button class="btn" data-delacct="1" style="color:#e0382b">Delete my account</button>`;
  return h}
 function buildPreview(){
  ERR='';P=null;const rt=parseT(F.rtime),d=new Date(F.date+'T00:00:00');

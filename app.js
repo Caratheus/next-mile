@@ -70,7 +70,7 @@ function paces_(){
 function render(){
  const v=document.getElementById('view'),gm=typeof gateMode=='function'?gateMode():'load';
  document.body.classList.toggle('gate',gm!='app'||tab=='new');
- if(gm!='app'){v.innerHTML=gm=='load'?'<div class="mute" style="text-align:center;margin-top:30vh">Loading...</div>':gm=='auth'?auth_():new_();return}
+ if(gm!='app'){v.innerHTML=gm=='load'?'<div class="mute" style="text-align:center;margin-top:30vh">Loading...</div>':gm=='auth'?auth_():gm=='reset'?reset_():new_();return}
  v.innerHTML=tab=='detail'?detail_():tab=='today'?today_():tab=='plan'?plan_():tab=='new'?new_():account_()+paces_()+privacy_()+backup_();
  if(tab=='today')v.innerHTML+='<div class="startnew"><button data-newplan="1">Start a New Plan</button></div>';
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==(tab=='detail'?prev:tab)));
@@ -95,6 +95,9 @@ document.getElementById('view').addEventListener('click',e=>{
  if(e.target.closest('[data-export]')){exportBackup();return}
  if(e.target.closest('[data-cancel]')){tab='today';render();return}
  if(e.target.closest('[data-newplan]')){tab='new';render();window.scrollTo(0,0);return}
+ if(e.target.closest('[data-forgot]')){forgot();return}
+ if(e.target.closest('[data-setpw]')){setPw();return}
+ if(e.target.closest('[data-delacct]')){delAccount();return}
  const am=e.target.closest('[data-authmode]');if(am){authMode=am.dataset.authmode;aMsg='';render();return}
  const dy=e.target.closest('[data-cell]');if(dy){cycleCell(+dy.dataset.cell);return}
  if(e.target.closest('[data-build]')){buildPreview();return}

@@ -55,6 +55,7 @@ function nextRun_(){
  h+=`<div class="card"><div class="mute">Week ${d.wi+1} · ${phases[d.wi]}</div><div class="prog"><i style="width:${Math.min(100,t.plan?t.act/t.plan*100:0)}%"></i></div><div class="mute">${t.act.toFixed(1)} of ${t.plan} km this week</div></div>`;
  const nx=todo.slice(1,4);
  if(nx.length)h+=`<div class="card"><h2 class="mh">Coming up</h2>${nx.map(x=>`<div class="up" data-open="${iso(x.date)}"><div class="d"><b>${fd(x.date,{weekday:'short'})}</b>${fd(x.date,{day:'numeric',month:'short'})}</div><div><div class="ut">${info(x).title}</div><div class="mute">${txt(x.t)}</div></div><div class="mute">${x.km} km</div></div>`).join('')}</div>`;
+ if(getD(iso(today)))h+=`<div style="text-align:center;margin:4px 0 10px"><button class="lnk" data-open="${iso(today)}">Ran something else today? Log it</button></div>`;
  return h+`<div class="mute" style="text-align:center">${n} days to race day</div>`}
 // ---- Goal screen: goal time, current PB and paces
 function goal_(){

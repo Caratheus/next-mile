@@ -32,7 +32,7 @@ function info(d){
 function detail_(){
  const d=days.find(x=>iso(x.date)==openIso);if(!d)return'';const f=info(d);
  const b=(h,v)=>v?`<div class="blk"><h3>${h}</h3><div>${v}</div></div>`:'';
- return `<button class="back" data-back="1">← Back</button><div class="card"><span class="chip k-${d.k}">${labels[d.k]}</span><div class="big">${f.title}</div><div class="mute">${fd(d.date,{weekday:'long',day:'numeric',month:'long'})}${d.km?' · planned '+d.km+' km':''}</div>${b('Warm-up',f.warm)}${b('Main set',f.main)}${b('Cool-down',f.cool)}${b('Why this session',f.why)}${d.km||d.k=='break'?`<div class="log"><label class="mute" for="a">Actual km</label>${logIn(d).replace('<input','<input id="a"')}</div>`:''}</div>`+move_(d)}
+ return `<button class="back" data-back="1">← Back</button><div class="card"><span class="chip k-${d.k}">${labels[d.k]}</span><div class="big">${f.title}</div><div class="mute">${fd(d.date,{weekday:'long',day:'numeric',month:'long'})}${d.km?' · planned '+d.km+' km':''}</div>${b('Warm-up',f.warm)}${b('Main set',f.main)}${b('Cool-down',f.cool)}${b('Why this session',f.why)}<div class="log"><label class="mute" for="a">Actual km</label>${logIn(d).replace('<input','<input id="a"')}</div></div>`+move_(d)}
 let pend=null,msg='';
 const HARD={workout:1,long:1,race:1};
 const pairs=ks=>ks.reduce((n,k,i)=>n+(i&&HARD[k]&&HARD[ks[i-1]]?1:0),0);
@@ -61,7 +61,7 @@ function today_(){
 function plan_(){
  return weeks.map((w,i)=>{const ds=days.filter(d=>d.wi==i),t=totals(i),br=phases[i]=='Christmas break';
  return `<div class="card wk" id="w${i}"><h2>Week ${i+1} · ${phases[i]}</h2><div class="mute">${fd(ds[0].date,{day:'numeric',month:'short'})} – ${fd(ds[ds.length-1].date,{day:'numeric',month:'short'})} · ${br?'own schedule':t.plan+' km planned'} · ${t.act.toFixed(1)} km logged</div>`+
- ds.map(d=>`<div class="row k-${d.k}${iso(d.date)==iso(today)?' today':''}" data-open="${iso(d.date)}"><div class="d"><b>${fd(d.date,{weekday:'short'})}</b>${fd(d.date,{day:'numeric',month:'short'})}</div><div>${txt(d.t)}</div><div>${d.km||d.k=='break'?logIn(d):''}</div></div>`).join('')+'</div>'}).join('')}
+ ds.map(d=>`<div class="row k-${d.k}${iso(d.date)==iso(today)?' today':''}" data-open="${iso(d.date)}"><div class="d"><b>${fd(d.date,{weekday:'short'})}</b>${fd(d.date,{day:'numeric',month:'short'})}</div><div>${txt(d.t)}</div><div>${logIn(d)}</div></div>`).join('')+'</div>'}).join('')}
 function paces_(){
  const rows=[['Easy',65,95],['Tempo',10,15],['5K pace',0,0],['Fast reps (800s, 1000s)',-7,-5],['Short reps (400s)',-15,-15]];
  return `<div class="card"><label class="mute" for="t">Current 5K time (mm:ss)</label><div class="log"><input type="text" id="t" value="${mmss(S.time)}" inputmode="numeric"><span class="mute">Session paces update with this.</span></div></div>
@@ -71,7 +71,7 @@ function render(){
  const v=document.getElementById('view'),gm=typeof gateMode=='function'?gateMode():'load';
  document.body.classList.toggle('gate',gm!='app'||tab=='new');
  if(gm!='app'){v.innerHTML=gm=='load'?'<div class="mute" style="text-align:center;margin-top:30vh">Loading...</div>':gm=='auth'?auth_():gm=='reset'?reset_():new_();return}
- v.innerHTML=tab=='detail'?detail_():tab=='today'?nextRun_():tab=='plan'?plan_():tab=='new'?new_():tab=='settings'?account_()+sound_()+privacy_()+backup_():goal_();
+ v.innerHTML=tab=='detail'?detail_():tab=='today'?nextRun_():tab=='plan'?plan_():tab=='new'?new_():tab=='settings'?account_()+sound_()+feedback_()+privacy_()+backup_()+version_():goal_();
  if(tab=='today')v.innerHTML+='<div class="startnew"><button data-newplan="1">Start a New Plan</button></div>';
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==(tab=='detail'?prev:tab)));
 }
@@ -91,6 +91,8 @@ document.getElementById('view').addEventListener('click',e=>{
  if(e.target.closest('[data-signin]')){doAuth(false);return}
  if(e.target.closest('[data-signup]')){doAuth(true);return}
  if(e.target.closest('[data-out]')){signOut();return}
+ if(e.target.closest('[data-fb]')){sendFb();return}
+ if(e.target.closest('[data-upd]')){checkUpdate();return}
  if(e.target.closest('[data-export]')){exportBackup();return}
  if(e.target.closest('[data-cancel]')){tab='today';render();return}
  if(e.target.closest('[data-newplan]')){tab='new';render();window.scrollTo(0,0);return}
@@ -111,4 +113,3 @@ document.getElementById('view').addEventListener('click',e=>{
  const o=e.target.closest('[data-open]');
  if(o){msg='';pend=null;if(tab!='detail')prev=tab;openIso=o.dataset.open;tab='detail';render();window.scrollTo(0,0)}});
 render();
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}

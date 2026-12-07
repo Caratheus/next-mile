@@ -83,7 +83,7 @@ function auth_(){
  <button class="btn wide" data-${up?'signup':'signin'}="1">${up?'Create account':'Sign in'}</button>
  ${up?'':'<div class="note"><button class="lnk" data-forgot="1">Forgot password?</button></div>'}
  <div class="note">${up?'Already have an account?':'New here?'} <button class="lnk" data-authmode="${up?'in':'up'}">${up?'Sign in':'Create an account'}</button></div>
- <div class="note">You only need to sign in once on this device. By continuing you agree to the privacy notice below.</div></div>${privacy_()}</div>`}
+ <div class="note">You only need to sign in once on this device. By continuing you agree to the privacy notice below.</div></div>${privacy_()}<div class="note">Next Mile ${typeof APP_VERSION!='undefined'?APP_VERSION:''}</div></div>`}
 
 async function forgot(){
  const e=document.querySelector('[data-a=e]').value.trim();AE=e;

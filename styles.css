@@ -101,3 +101,6 @@ body.gate .top{display:none}
 .upd{position:fixed;top:0;left:0;right:0;z-index:60;background:var(--orange);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
 .upd button{background:#fff;color:#b3470c;border:0;border-radius:8px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
 .fld textarea{width:100%;min-height:96px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font:inherit;resize:vertical}
+
+/* ===== Custom phases ===== */
+details.ph{margin-top:14px}details.ph summary{cursor:pointer;font-weight:700}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.three .fld{margin-top:6px}

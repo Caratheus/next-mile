@@ -1,6 +1,6 @@
 // Next Mile: app version, "new version ready" banner, and the feedback form.
 // When you release, bump APP_VERSION here AND the cache name in sw.js so phones notice the update.
-const APP_VERSION='v15';
+const APP_VERSION='v18';
 let swReg=null,updMsg='',fbMsg='',fbText='',hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
 if('serviceWorker' in navigator){
  navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});

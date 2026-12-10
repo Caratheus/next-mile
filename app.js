@@ -17,15 +17,15 @@ const applyMoves=()=>S.moves.forEach(m=>{const a=getD(m[0]),b=getD(m[1]);if(a&&b
 applyMoves();
 const base=()=>S.time/5;
 const mmss=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-const txt=t=>t.replace(/\[(-?\d+)\]/g,(m,o)=>mmss(base()+ +o));
+const txt=t=>t.replace(/\[p(\d+(?:\.\d+)?)\]/g,(m,x)=>mmss(base()*(1+ +x/100))).replace(/\[(-?\d+)\]/g,(m,o)=>mmss(base()+ +o));
 let tab='today',prev='today',openIso=null;
 function totals(wi){const ds=days.filter(d=>d.wi==wi);return{plan:ds.reduce((a,d)=>a+d.km,0),act:ds.reduce((a,d)=>a+(parseFloat(S.log[iso(d.date)])||0),0)}}
 function logIn(d){const v=S.log[iso(d.date)];return `<input type="number" step="0.1" min="0" inputmode="decimal" placeholder="km" data-d="${iso(d.date)}" value="${v??''}" aria-label="Actual km">`}
 function info(d){
  const k=d.k,t=txt(d.t),y=(WHY.find(w=>w[0].test(d.t))||[])[1];
  if(k=='workout')return{title:d.t.includes(':')?d.t.split(':')[0]:'Intervals',warm:'10 min easy jog, then 3-4 short strides (about 20s, relaxed and quick).',main:t,cool:'10 min very easy jog, then a short walk and stretch.',why:y||'A harder session to build fitness for race day.'};
- if(k=='long')return{title:'Long run',warm:'Start very slowly for the first 10 minutes.',main:t,cool:'Finish with a few minutes of walking.',why:'Builds endurance and aerobic strength. Keep it conversational, so you could talk in full sentences.'};
- if(k=='race')return{title:'Race day',warm:'15 min easy jog, a few strides and some leg swings.',main:meta.dist+'K race. Start controlled, settle into an even pace and save your effort for the last kilometre.',cool:'10 min easy jog or walk.',why:'Everything so far has been preparing for this. Trust your training.'};
+ if(k=='long')return{title:'Long run',warm:'Start very slowly for the first 10 minutes.',main:t,cool:'Finish with a few minutes of walking.',why:'Builds endurance and aerobic strength. Keep the easy parts conversational, so you could talk in full sentences.'+(d.t.includes('[p')?' The goal-pace finish practises your target pace on tired legs.':'')};
+ if(k=='race')return{title:'Race day',warm:'15 min easy jog, a few strides and some leg swings.',main:rname(meta.dist)+' race. Start controlled, settle into an even pace and save your effort for the final stretch.',cool:'10 min easy jog or walk.',why:'Everything so far has been preparing for this. Trust your training.'};
  if(k=='break')return{title:'Christmas break',main:t,why:'Stay consistent and enjoy it. Keep easy runs easy.'};
  if(k=='rest')return{title:'Rest day',main:'Rest. A gentle walk is fine.',why:'Adaptation happens during rest, not just during runs.'};
  return{title:'Easy run',main:t,why:'Easy, conversational effort lets you recover and stay consistent. Add 4-6 strides after two easy runs a week.'}}
@@ -80,7 +80,7 @@ document.querySelector('.tabs').addEventListener('click',e=>{const bt=e.target.c
 document.getElementById('view').addEventListener('change',e=>{
  const el=e.target;
  if(el.dataset.imp){importBackup(el.files[0]);return}
- if(el.dataset.f){F[el.dataset.f]=el.value;return}
+ if(el.dataset.f){F[el.dataset.f]=el.type=='checkbox'?el.checked:el.value;return}
  if(el.dataset.snd!==undefined){S.mute=!el.checked;save();return}
  if(el.dataset.d){const was=parseFloat(S.log[el.dataset.d])>0;if(el.value==='')delete S.log[el.dataset.d];else S.log[el.dataset.d]=el.value;save();render();if(!was&&parseFloat(el.value)>0)celebrate(el.dataset.d)}
  else if(el.id=='cur'||el.id=='gl'){const t=parseT(el.value);if(t){if(el.id=='cur'){meta.current=t;S.time=Math.round(equiv(t,meta.dist,5))}else meta.goal=t;save()}render()}

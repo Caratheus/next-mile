@@ -1,6 +1,6 @@
 // Service worker: lets Next Mile open offline.
 // Network first (so updates arrive), falling back to the saved copy.
-const CACHE = 'next-mile-v15';
+const CACHE = 'next-mile-v18';
 const FILES = ['./', 'index.html', 'styles.css', 'data.js', 'generator.js', 'app.js', 'newplan.js', 'celebrate.js', 'backup.js', 'account.js', 'version.js', 'manifest.webmanifest', 'icon-192.png', 'logo.svg', 'icon-512.png'];
 
 self.addEventListener('install', e => {
